@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>…</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    .grid { display:grid; gap:12px; margin-top:14px; grid-template-columns:1fr; }
+    @media (min-width: 620px){ .grid { grid-template-columns: 1fr 1fr; } }
+
+    .tile{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      padding: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .45s ease, transform .45s ease;
+    }
+    .tile.show{ opacity: 1; transform: translateY(0); }
+
+    .tile h3{ margin:0 0 6px 0; font-size:16px; font-weight:650; color: rgba(255,255,255,.86); }
+    .tile p{ margin:0; font-size:14px; line-height:1.45; color: rgba(255,255,255,.70); }
+
+    .bar{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.10);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .bar > div{
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff4d8d, #ff2f6f);
+      transition: width .25s ease;
+    }
+
+    .mono{
+      margin-top: 12px;
+      white-space: pre-line;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      color: rgba(255,255,255,.78);
+      min-height: 120px;
+    }
+
+    .row-center{
+      display:flex; align-items:center; justify-content:center;
+      margin-top: 14px;
+    }
+
+    .btn[disabled]{
+      opacity:.55;
+      cursor:not-allowed;
+      filter: grayscale(.2);
+    }
+  </style>
+</head>
+
+<body class="page-fade-in scan-on">
+
+  <!-- OVERLAY WARNING -->
+  <div id="warningOverlay" class="warning-overlay" aria-hidden="true">
+    <div class="warning-box">
+      <div class="warning-title">WARNING</div>
+      <div class="warning-text" id="warningOverlayText">Wykryto…</div>
+      <div class="warning-sub" id="warningCountdownText">
+        Ignoruj będzie dostępne za 5s…
+      </div>
+
+      <button id="warningIgnoreBtn" class="warning-ignore-btn" type="button" disabled>
+        Ignoruj
+      </button>
+    </div>
+  </div>
+
+  <main class="center-wrap">
+    <section class="card">
+      <h1 class="title">Tryb: Walentynki</h1>
+
+      <p class="lead" id="panelSubtitle">Inicjalizacja…</p>
+
+      <div class="bar" aria-label="postęp">
+        <div id="progressFill"></div>
+      </div>
+
+      <div class="mono" id="statusLog"></div>
+
+      <div class="grid" id="tiles">
+        <div class="tile">
+          <h3>Status</h3>
+          <p>Stabilnie. Bezpiecznie. I bardzo… obiecująco.</p>
+        </div>
+        <div class="tile">
+          <h3>Ryzyko wzruszenia</h3>
+          <p>Wysokie. Zalecane: klikaj powoli 😌</p>
+        </div>
+        <div class="tile">
+          <h3>Tryb wspomnień</h3>
+          <p>Za chwilę uruchomimy historię od początku.</p>
+        </div>
+        <div class="tile">
+          <h3>Uwaga</h3>
+          <p>Może wystąpić nagły przypływ ciepła w sercu.</p>
+        </div>
+      </div>
+
+      <div class="row-center">
+        <button id="btnNext" class="btn btn-primary" type="button" disabled>
+          Dalej →
+        </button>
+      </div>
+
+      <p class="hint" id="progressText">Postęp: 0%</p>
+    </section>
+  </main>
+
+  <!-- AUDIO: klik + warning -->
+  <audio id="clickSound" src="assets/sounds/click.mp3" preload="auto"></audio>
+  <audio id="warnSound" src="assets/sounds/warn.mp3" preload="auto"></audio>
+
+  <script src="js/app.js"></script>
+  <script>
+    initPanelPage({
+      nextButtonId: "btnNext",
+      nextPage: "timeline.html",
+      progressFillId: "progressFill",
+      progressTextId: "progressText",
+      statusLogId: "statusLog",
+      subtitleId: "panelSubtitle",
+      tilesContainerId: "tiles",
+
+      warningOverlayId: "warningOverlay",
+      warningOverlayTextId: "warningOverlayText",
+      warningCountdownTextId: "warningCountdownText",
+      warningIgnoreBtnId: "warningIgnoreBtn",
+
+      maxPercent: 62,
+      stepBaseDelayMs: 850,
+      dotTickMs: 220,
+      showWarning: true,
+
+      warningDelayMs: 5000
+    });
+  </script>
+</body>
+</html>

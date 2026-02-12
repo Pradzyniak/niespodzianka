@@ -1,0 +1,395 @@
+:root{
+  --bg1:#070814;
+  --bg2:#14061a;
+  --card: rgba(255,255,255,.07);
+  --border: rgba(255,255,255,.10);
+  --text: rgba(255,255,255,.92);
+  --muted: rgba(255,255,255,.70);
+  --accent:#ff4d8d;
+  --accent2:#ffb3d0;
+  --shadow: 0 18px 60px rgba(0,0,0,.55);
+  --radius: 18px;
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  color: var(--text);
+  background:
+    radial-gradient(900px 600px at 20% 10%, #1a0a2a 0%, rgba(26,10,42,0) 60%),
+    radial-gradient(800px 600px at 80% 0%, #2a0a22 0%, rgba(42,10,34,0) 55%),
+    linear-gradient(160deg, var(--bg1), var(--bg2));
+  overflow:hidden;
+}
+
+.center-wrap{
+  min-height:100%;
+  display:grid;
+  place-items:center;
+  padding: 24px;
+}
+
+.card{
+  width:min(720px, 100%);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 22px;
+  backdrop-filter: blur(10px);
+}
+
+.title{
+  margin: 0 0 10px 0;
+  font-size: clamp(28px, 4.2vw, 44px);
+  letter-spacing: .2px;
+}
+
+.lead{
+  margin: 0 0 18px 0;
+  color: var(--muted);
+  font-size: clamp(16px, 2.2vw, 18px);
+  line-height: 1.5;
+}
+
+.hint{
+  margin: 16px 0 0 0;
+  color: rgba(255,255,255,.55);
+  font-size: 13px;
+}
+
+.btn{
+  appearance:none;
+  border:none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-size: 16px;
+  cursor:pointer;
+  transition: transform .15s ease, filter .15s ease, opacity .15s ease;
+  user-select:none;
+}
+
+.btn:active{ transform: translateY(1px) scale(.99); }
+
+.btn-primary{
+  background: linear-gradient(135deg, var(--accent), #ff2f6f);
+  color: white;
+  box-shadow: 0 10px 28px rgba(255, 77, 141, .25);
+}
+
+.btn-primary:hover{ filter: brightness(1.05); }
+
+/* Animacje wejścia/wyjścia strony */
+.page-fade-in{
+  animation: pageIn .45s ease both;
+}
+.page-fade-out{
+  animation: pageOut .45s ease both;
+}
+
+@keyframes pageIn{
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pageOut{
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-6px); }
+}
+
+/* ===== PANEL FX: scan + cursor blink ===== */
+
+/* Delikatny “scan” po tle (tylko gdy body ma klasę .scan-on) */
+body.scan-on::before{
+  content:"";
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      110deg,
+      rgba(255,77,141,0) 0%,
+      rgba(255,77,141,0.08) 18%,
+      rgba(255,179,208,0.16) 25%,
+      rgba(255,77,141,0.08) 32%,
+      rgba(255,77,141,0) 55%
+    );
+  transform: translateX(-40%) translateY(-10%) rotate(0deg);
+  filter: blur(6px);
+  opacity: 0.7;
+  animation: scanSweep 3.6s ease-in-out infinite;
+}
+
+@keyframes scanSweep{
+  0%   { transform: translateX(-55%) translateY(-10%); opacity: 0.35; }
+  35%  { opacity: 0.75; }
+  50%  { transform: translateX(20%) translateY(-10%); opacity: 0.6; }
+  85%  { opacity: 0.75; }
+  100% { transform: translateX(55%) translateY(-10%); opacity: 0.35; }
+}
+
+/* Migający kursor (znak ▍ dodajemy w JS) */
+@keyframes cursorBlink{
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.mono{
+  position: relative;
+}
+.mono::after{
+  /* “pseudo” blink dla końcówki, ale my i tak mamy znak ▍ w tekście;
+     to zostawiamy jako wsparcie (gdyby ktoś usunął ▍) */
+  content:"";
+}
+
+/* Miganie samego znaku ▍ w tekście: robimy to prosto przez filtr na całym logu? Nie.
+   Najprościej: znak ▍ jest na końcu, a my animujemy cały log? Nie.
+   Zostawiamy miganie przez JS + ten trik:
+   ustawiamy ▍ jako ostatni znak i w JS dopisujemy go zawsze.
+   Wtedy możemy dodać lekki efekt globalny: */
+#statusLog{
+  /* drobny “terminal vibe” */
+  text-shadow: 0 0 14px rgba(255,77,141,0.10);
+}
+
+/* ===== Lepszy "światłowód" / scan ===== */
+body.scan-on::before{
+  content:"";
+  position: fixed;
+  inset: -30%;
+  pointer-events: none;
+
+  /* wąska, jaśniejsza wiązka + miękkie obrzeża */
+  background:
+    linear-gradient(
+      115deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,0) 40%,
+      rgba(255,179,208,0.10) 47%,
+      rgba(255,77,141,0.22) 50%,
+      rgba(255,179,208,0.10) 53%,
+      rgba(255,255,255,0) 60%,
+      rgba(255,255,255,0) 100%
+    );
+
+  filter: blur(10px);
+  opacity: 0.65;
+  mix-blend-mode: screen;
+  transform: translateX(-55%) translateY(-15%);
+  animation: scanSweep2 4.8s ease-in-out infinite;
+}
+
+body.scan-on::after{
+  /* delikatne “ziarno”/tekstura jak laser/światło, bardzo subtelnie */
+  content:"";
+  position: fixed;
+  inset: 0;
+  pointer-events:none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.02) 0px,
+      rgba(255,255,255,0.02) 1px,
+      rgba(0,0,0,0) 3px,
+      rgba(0,0,0,0) 6px
+    );
+  opacity: 0.10;
+}
+
+@keyframes scanSweep2{
+  0%   { transform: translateX(-65%) translateY(-15%); opacity: 0.35; }
+  35%  { opacity: 0.75; }
+  50%  { transform: translateX(15%) translateY(-15%); opacity: 0.65; }
+  85%  { opacity: 0.78; }
+  100% { transform: translateX(65%) translateY(-15%); opacity: 0.35; }
+}
+
+/* ===== WARNING overlay (duży czerwony ekran) ===== */
+.warning-overlay{
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(120, 0, 12, 0.55);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+  z-index: 9999;
+}
+
+.warning-overlay.show{
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.warning-box{
+  width: min(720px, 92vw);
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(15, 0, 2, 0.65);
+  box-shadow: 0 22px 80px rgba(0,0,0,.6);
+  padding: 22px 18px;
+  text-align: center;
+  transform: scale(0.98);
+  animation: warnPop .22s ease both;
+}
+
+@keyframes warnPop{
+  from { transform: scale(0.95); }
+  to   { transform: scale(1); }
+}
+
+.warning-title{
+  font-weight: 900;
+  letter-spacing: 2px;
+  font-size: clamp(28px, 6vw, 56px);
+  color: rgba(255, 90, 110, 0.98);
+  text-shadow: 0 0 26px rgba(255, 60, 90, 0.30);
+}
+
+.warning-text{
+  margin-top: 10px;
+  font-size: clamp(14px, 2.5vw, 18px);
+  color: rgba(255,255,255,.92);
+}
+
+.warning-sub{
+  margin-top: 10px;
+  color: rgba(255,255,255,.70);
+  font-size: 13px;
+}
+
+.warning-ignore-btn{
+  margin-top: 14px;
+  border-radius: 999px;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,.20);
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.92);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s ease, filter .15s ease, opacity .15s ease;
+}
+
+.warning-ignore-btn:hover{
+  filter: brightness(1.06);
+}
+
+.warning-ignore-btn:active{
+  transform: translateY(1px);
+}
+
+.warning-ignore-btn:disabled{
+  opacity: .45;
+  cursor: not-allowed;
+  filter: grayscale(.2);
+}
+
+/* ===== TIMELINE – TRAIN INTRO ===== */
+
+.intro{
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.intro.hide{
+  opacity: 0;
+  pointer-events: none;
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.intro-sky{
+  position: relative;
+  height: 150px;
+  background:
+    radial-gradient(500px 180px at 30% 20%, rgba(255,179,208,.12), rgba(0,0,0,0) 60%),
+    linear-gradient(160deg, rgba(255,77,141,.10), rgba(0,0,0,0));
+}
+
+/* TORY */
+.rail{
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  background: rgba(255,255,255,.03);
+  border-top: 1px solid var(--border);
+}
+
+.rail::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  height: 2px;
+  background: rgba(255,255,255,.12);
+}
+
+/* POCIĄG */
+.train{
+  position: absolute;
+  bottom: 14px;
+  left: -70px;                 /* start poza panelem */
+  font-size: 32px;
+  z-index: 10;
+  filter: drop-shadow(0 12px 18px rgba(0,0,0,.35));
+  animation: trainGo 1.8s linear forwards;
+  will-change: left;
+}
+
+/* ANIMACJA – przejazd przez CAŁE okno */
+@keyframes trainGo{
+  from { left: -70px; }
+  to   { left: calc(100% + 70px); }
+}
+
+.intro-text{
+  padding: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+  background: rgba(255,255,255,.03);
+}
+
+.audio-gate__btn{
+  margin-top: 18px;
+  border-radius: 999px;
+  padding: 14px 28px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+
+  border: none;
+  color: white;
+  background: linear-gradient(135deg, #ff4d8d, #ff2f6f);
+  box-shadow: 0 14px 36px rgba(255,77,141,.35);
+
+  transition: transform .15s ease, filter .15s ease;
+}
+
+.audio-gate__btn:hover{
+  filter: brightness(1.05);
+}
+
+.audio-gate__btn:active{
+  transform: translateY(1px) scale(.99);
+}
+
+.page-fade-out{
+  animation: pageOut .45s ease both;
+}
+
+@keyframes pageOut{
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-6px); }
+}
+

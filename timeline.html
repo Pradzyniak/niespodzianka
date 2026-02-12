@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Timeline</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ============ SLIDES ============ */
+    .stage{
+      position: relative;
+      margin-top: 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      overflow: hidden;
+    }
+    .slide{
+      display: none;
+      padding: 14px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    .slide.active{ display:block; }
+    .slide.show{ opacity:1; transform: translateY(0); }
+
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .topbar .title2{ font-weight: 850; color: rgba(255,255,255,.92); letter-spacing:.2px; }
+    .topbar .meta2{ font-size: 12px; color: rgba(255,255,255,.62); white-space: nowrap; }
+
+    .controls{
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center; justify-content: space-between;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .btn-secondary{
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.90);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 10px 28px rgba(0,0,0,.25);
+    }
+    .btn-secondary:hover{ filter: brightness(1.05); }
+    .tiny{ color: rgba(255,255,255,.60); font-size: 13px; margin: 0; }
+
+    /* ============ SLIDE 1: Tinder-ish chat ============ */
+    .tinder-bg{
+      background:
+        radial-gradient(700px 500px at 20% 0%, rgba(255,77,141,.20) 0%, rgba(0,0,0,0) 55%),
+        radial-gradient(700px 500px at 80% 10%, rgba(255,179,208,.14) 0%, rgba(0,0,0,0) 55%),
+        linear-gradient(160deg, rgba(255,77,141,.10), rgba(255,255,255,.02));
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      overflow: hidden;
+    }
+    .chat-head{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding: 12px;
+      background: rgba(255,255,255,.04);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .profiles{ display:flex; align-items:center; gap: 10px; }
+    .pfp{
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
+      background: rgba(255,255,255,.06);
+      flex: 0 0 auto;
+    }
+    .pfp img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .names{ line-height: 1.05; }
+    .names .n1{ font-weight: 900; color: rgba(255,255,255,.92); font-size: 14px; }
+    .names .n2{ font-size: 12px; color: rgba(255,255,255,.62); margin-top: 3px; }
+    .badge{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.78);
+      white-space: nowrap;
+    }
+    .chat-body{ padding: 12px; min-height: 240px; }
+
+    /* Wiadomości + avatar obok bąbelka */
+    .bubble-row{
+      display:flex;
+      align-items:flex-end;
+      gap: 8px;
+      margin: 10px 0;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .30s ease, transform .30s ease;
+    }
+    .bubble-row.show{ opacity: 1; transform: translateY(0); }
+    .bubble-row.me{ justify-content: flex-end; }
+    .bubble-row.her{ justify-content: flex-start; }
+
+    .msg-avatar{
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      overflow: hidden;
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 10px 22px rgba(0,0,0,.22);
+      flex: 0 0 auto;
+    }
+    .msg-avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    .bubble{
+      max-width: 72%;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.90);
+      box-shadow: 0 10px 26px rgba(0,0,0,.22);
+      white-space: pre-line;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .bubble-row.me .bubble{
+      background: linear-gradient(135deg, rgba(255,77,141,.36), rgba(255,77,141,.16));
+      border-color: rgba(255,77,141,.25);
+    }
+    .time{
+      font-size: 11px;
+      color: rgba(255,255,255,.58);
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    /* Typing dots */
+    .typing{
+      display:inline-flex;
+      gap: 4px;
+      align-items:center;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 10px 26px rgba(0,0,0,.22);
+    }
+    .dot{
+      width: 6px; height: 6px; border-radius: 999px;
+      background: rgba(255,255,255,.70);
+      opacity: .6;
+      animation: dotPulse 1s infinite ease-in-out;
+    }
+    .dot:nth-child(2){ animation-delay: .15s; }
+    .dot:nth-child(3){ animation-delay: .30s; }
+    @keyframes dotPulse{
+      0%, 100% { transform: translateY(0); opacity: .5; }
+      50% { transform: translateY(-3px); opacity: 1; }
+    }
+
+    /* ============ PHOTO MEMORY CARDS ============ */
+    .memory-card{
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0,0,0,.30);
+    }
+
+    .memory-photos{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    @media (min-width: 640px){
+      .memory-photos{ grid-template-columns: 1fr 1fr; }
+    }
+    .ph{
+      width: 100%;
+      aspect-ratio: 16/10;
+      border-radius: 12px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .ph img{
+      width:100%; height:100%;
+      object-fit: cover;
+      display:block;
+      transform: scale(1.02);
+    }
+
+    .memory-body{ padding: 12px 12px 14px 12px; }
+    .memory-title{
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: rgba(255,255,255,.92);
+    }
+    .memory-sub{
+      margin: 0 0 10px 0;
+      color: rgba(255,255,255,.64);
+      font-size: 12px;
+    }
+    .memory-text{
+      margin: 0;
+      color: rgba(255,255,255,.78);
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    /* ============ INTRO ANIMATION (pociąg) ============ */
+    .intro{
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      overflow:hidden;
+      box-shadow: 0 12px 36px rgba(0,0,0,.28);
+    }
+    .intro.hide{ display:none; }
+
+    .intro-sky{
+      position: relative;
+      height: 150px;
+      background:
+        radial-gradient(500px 180px at 30% 20%, rgba(255,179,208,.12), rgba(0,0,0,0) 60%),
+        linear-gradient(160deg, rgba(255,77,141,.10), rgba(0,0,0,0));
+    }
+    .rail{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height: 46px;
+      background: rgba(255,255,255,.03);
+      border-top: 1px solid rgba(255,255,255,.10);
+    }
+    .rail::before{
+      content:"";
+      position:absolute;
+      left:0; right:0;
+      top: 12px;
+      height: 2px;
+      background: rgba(255,255,255,.12);
+    }
+    .train{
+  position: absolute;
+  bottom: 25px;
+  left: -80px;
+  font-size: 34px;
+  z-index: 999;
+  opacity: 1;
+  filter: drop-shadow(0 12px 18px rgba(0,0,0,.35));
+  will-change: left;
+    }
+   
+    
+    .intro-text{
+      padding: 12px;
+      color: rgba(255,255,255,.78);
+      font-size: 14px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+  </style>
+</head>
+
+<body class="page-fade-in">
+  <main class="center-wrap">
+    <section class="card">
+      <h1 class="title">Timeline</h1>
+      <p class="lead">Każdy krok był ważny. I każdy prowadził tu 😌</p>
+
+      <div class="stage">
+        <div class="topbar">
+          <div class="title2" id="slideTitle">Wspomnienie 1/5</div>
+          <div class="meta2" id="slideMeta">—</div>
+        </div>
+
+        <!-- SLIDE 1: komunikator + typing + SFX -->
+        <div class="slide active show" id="slide1">
+          <div class="tinder-bg">
+            <div class="chat-head">
+              <div class="profiles">
+                <div class="pfp"><img src="assets/images/me.JPEG" alt="Ja"></div>
+                <div class="pfp"><img src="assets/images/her.JPEG" alt="Ona"></div>
+                <div class="names">
+                  <div class="n1">Match ✨</div>
+                  <div class="n2">Pierwsza wiadomość</div>
+                </div>
+              </div>
+              <div class="badge" id="chatDate">Data: 01.08.2025</div>
+            </div>
+
+            <div class="chat-body" id="chatBodySlide1">
+              <!-- Typing: ja -->
+              <div class="bubble-row me" id="typingMe" style="display:none;">
+                <div class="typing" aria-label="pisze">
+                  <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                </div>
+                <div class="msg-avatar"><img src="assets/images/me.JPEG" alt=""></div>
+              </div>
+
+              <!-- Moja wiadomość -->
+              <div class="bubble-row me" id="m1" style="display:none;">
+                <div>
+                  <div class="bubble">Hejooo 😅</div>
+                  <div class="time">17:14</div>
+                </div>
+                <div class="msg-avatar"><img src="assets/images/me.JPEG" alt=""></div>
+              </div>
+
+              <!-- Typing: ona -->
+              <div class="bubble-row her" id="typingHer" style="display:none;">
+                <div class="msg-avatar"><img src="assets/images/her.JPEG" alt=""></div>
+                <div class="typing" aria-label="pisze">
+                  <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                </div>
+              </div>
+
+              <!-- Jej wiadomość -->
+              <div class="bubble-row her" id="m2" style="display:none;">
+                <div class="msg-avatar"><img src="assets/images/her.JPEG" alt=""></div>
+                <div>
+                  <div class="bubble">Hejkaaa 😌</div>
+                  <div class="time">17:19</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="tiny" style="margin-top:10px;">
+            To była ta chwila, kiedy zaczęło się “coś”.
+          </p>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="slide" id="slide2">
+          <div class="memory-card">
+            <div class="memory-photos">
+              <div class="ph"><img src="assets/images/kawiarnia.jpg" alt="Kawiarnia"></div>
+              <div class="ph"><img src="assets/images/kawa.JPEG" alt="Kawa / łabędź"></div>
+            </div>
+            <div class="memory-body">
+              <h3 class="memory-title">Pierwsze spotkanie — kawiarnia ☕</h3>
+              <p class="memory-sub">Data: 02.09.2025 • Miejsce: Velvet ArtCafe</p>
+              <p class="memory-text">
+Zrobiłaś kawę z łabędziem 🦢
+A ja… zrobiłem odwróconego łabędzia 🙃
+(ahh ten stres...)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="slide" id="slide3">
+          <div class="memory-card">
+            <div class="memory-photos">
+              <div class="ph"><img src="assets/images/randka.JPEG" alt="Randka"></div>
+              <div class="ph"><img src="assets/images/randka2.JPEG" alt="Randka 2"></div>
+            </div>
+            <div class="memory-body">
+              <h3 class="memory-title">Drugie spotkanie 😏</h3>
+              <p class="memory-sub">Data: 19.09.2025 • Miejsce: Bydgoszcz</p>
+              <p class="memory-text">
+To było nasze drugie spotkanie, tym razem duższe niż godzina...
+Można powiedzieć, że to był długi spacer.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: pociąg -> karta -->
+        <div class="slide" id="slide4">
+          <div class="intro" id="introTrain">
+            <div class="intro-sky">
+              <div class="train" aria-hidden="true">🚆</div>
+              <div class="rail"></div>
+            </div>
+            <div class="intro-text">
+              Trzecie spotkanie… kiedy do mnie przyjechałaś.
+            </div>
+          </div>
+
+          <div class="memory-card" id="cardAfterTrain" style="display:none; margin-top:12px;">
+            <div class="memory-photos">
+              <div class="ph"><img src="assets/images/niebo.JPEG" alt="Przyjazd"></div>
+              <div class="ph"><img src="assets/images/las.JPEG" alt="Spacer / ręce"></div>
+            </div>
+            <div class="memory-body">
+              <h3 class="memory-title">Trzecie spotkanie — przyjazd do mnie 🚆</h3>
+              <p class="memory-sub">Data: 27.09.2025  • Miejsce: Brodnica/Zakrocz</p>
+              <p class="memory-text">
+Pierwsze złapanie za ręce.
+I nasza rozmowa, że mamy się ku sobie...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 5 -->
+        <div class="slide" id="slide5">
+          <div class="memory-card">
+            <div class="memory-photos">
+              <div class="ph"><img src="assets/images/ciastka (1).JPEG" alt="Ciastka"></div>
+              <div class="ph"><img src="assets/images/restauracja.JPEG" alt="Restauracja"></div>
+            </div>
+            <div class="memory-body">
+              <h3 class="memory-title">Czwarte spotkanie — Dzień Chłopaka</h3>
+              <p class="memory-sub">Data: 01.10.2025 • Miejsce: Bydgoszcz</p>
+              <p class="memory-text">
+Ciastka...
+Zabrałaś mnie na jedzonko,
+A potem… pierwszy pocałunek, i początek naszego związku. ❤️
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="btnNextSlide" class="btn btn-secondary" type="button">
+            Kolejne wspomnienie →
+          </button>
+
+          <button id="btnNextPage" class="btn btn-primary" type="button" disabled>
+            Przejdź dalej →
+          </button>
+        </div>
+      </div>
+
+      <p class="tiny" id="progressText" style="margin-top:10px;">Postęp: 1/5</p>
+    </section>
+  </main>
+
+
+
+
+  <!-- AUDIO -->
+  <audio id="clickSound" src="assets/sounds/click.mp3" preload="auto"></audio>
+  <audio id="sendSound" src="assets/sounds/msg-send.mp3" preload="auto"></audio>
+  <audio id="recvSound" src="assets/sounds/msg-recv.mp3" preload="auto"></audio>
+
+  <script src="js/app.js"></script>
+  <script>
+    const slides = [
+      { id: "slide1", title: "Wspomnienie 1/5", meta: "Pierwsza wiadomość" },
+      { id: "slide2", title: "Wspomnienie 2/5", meta: "Pierwsze spotkanie — kawiarnia" },
+      { id: "slide3", title: "Wspomnienie 3/5", meta: "Drugie spotkanie — spacer" },
+      { id: "slide4", title: "Wspomnienie 4/5", meta: "Przyjazd do mnie" },
+      { id: "slide5", title: "Wspomnienie 5/5", meta: "Dzień Chłopaka — początek związku" },
+    ];
+
+    const slideTitle = document.getElementById("slideTitle");
+    const slideMeta = document.getElementById("slideMeta");
+    const progressText = document.getElementById("progressText");
+    const btnNextSlide = document.getElementById("btnNextSlide");
+    const btnNextPage = document.getElementById("btnNextPage");
+
+    let idx = 0;
+
+    function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+function playSfx(id){
+  const a = document.getElementById(id);
+  if (!a) return;
+
+  try{
+    a.pause();
+    a.currentTime = 0;
+    a.volume = 0.9;
+    const p = a.play();
+    if (p && p.catch) p.catch(()=>{});
+  }catch(_){}
+}
+
+
+    // ==== UNLOCK AUDIO (wymagane przez przeglądarki) ====
+function unlockAudio(){
+  ["clickSound","sendSound","recvSound"].forEach(id => {
+    const a = document.getElementById(id);
+    if (!a) return;
+    try{
+      a.muted = true;
+      a.play().then(() => {
+        a.pause();
+        a.currentTime = 0;
+        a.muted = false;
+      }).catch(()=>{});
+    }catch(_){}
+  });
+}
+
+function startAfterButton() {
+  const gate = document.getElementById("audioGate");
+  const btn = document.getElementById("startBtn");
+
+  if (!gate || !btn) return;
+
+  btn.addEventListener("click", () => {
+    unlockAudio();
+
+    gate.classList.add("hide");
+    setTimeout(() => gate.remove(), 220);
+
+    // start historii
+    setActiveSlide(0);
+    animateChat();
+  }, { once:true });
+}
+
+// odblokuj przy pierwszym geście użytkownika
+window.addEventListener("pointerdown", unlockAudio, { once:true });
+
+
+    async function animateChat() {
+      const chatBody = document.getElementById("chatBodySlide1");
+      const typingMe = document.getElementById("typingMe");
+      const typingHer = document.getElementById("typingHer");
+      const m1 = document.getElementById("m1");
+      const m2 = document.getElementById("m2");
+      if (!typingMe || !typingHer || !m1 || !m2) return;
+
+      // reset
+      typingMe.style.display = "none";
+      typingHer.style.display = "none";
+      m1.style.display = "none";
+      m2.style.display = "none";
+
+      typingMe.classList.remove("show");
+      typingHer.classList.remove("show");
+      m1.classList.remove("show");
+      m2.classList.remove("show");
+
+      await sleep(450);
+
+      // Ja piszę...
+      typingMe.style.display = "flex";
+      requestAnimationFrame(() => typingMe.classList.add("show"));
+      await sleep(1100);
+
+      typingMe.classList.remove("show");
+      await sleep(140);
+      typingMe.style.display = "none";
+
+      // Moja wiadomość + dźwięk wysłania
+      m1.style.display = "flex";
+      requestAnimationFrame(() => m1.classList.add("show"));
+      playSfx("sendSound");
+      await sleep(900);
+
+      // Ona pisze...
+      typingHer.style.display = "flex";
+      requestAnimationFrame(() => typingHer.classList.add("show"));
+      await sleep(1350);
+
+      typingHer.classList.remove("show");
+      await sleep(140);
+      typingHer.style.display = "none";
+
+      // Jej wiadomość + dźwięk odebrania
+      m2.style.display = "flex";
+      requestAnimationFrame(() => m2.classList.add("show"));
+      playSfx("recvSound");
+
+      if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+function runTrainIntro() {
+  const intro = document.getElementById("introTrain");
+  const card = document.getElementById("cardAfterTrain");
+  if (!intro || !card) return;
+
+  const sky = intro.querySelector(".intro-sky");
+  const train = intro.querySelector(".train");
+  if (!sky || !train) return;
+
+  // pokaż intro, ukryj kartę
+  intro.classList.remove("hide");
+  intro.style.display = "block";
+  card.style.display = "none";
+
+  // ZABIJ ewentualne stare timery/animacje
+  if (train._raf) cancelAnimationFrame(train._raf);
+  if (train._t1) clearTimeout(train._t1);
+
+  // ustaw start
+  train.style.display = "block";
+  train.style.opacity = "1";
+  train.style.left = "-80px";
+
+  // oblicz trasę w px (względem kontenera .intro-sky)
+  const skyW = sky.getBoundingClientRect().width;
+  const startX = -80;
+  const endX = skyW + 80;
+
+  const duration = 1800; // ms
+  const t0 = performance.now();
+
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / duration);
+    const x = startX + (endX - startX) * p;
+    train.style.left = `${x}px`;
+
+    if (p < 1) {
+      train._raf = requestAnimationFrame(step);
+    }
+  };
+
+  // start animacji w kolejnej klatce (ważne przy slajdach)
+  requestAnimationFrame(step);
+
+  // po przejeździe pokaż kartę
+  train._t1 = setTimeout(() => {
+    intro.classList.add("hide");
+    intro.style.display = "none";
+    card.style.display = "block";
+
+    // opcjonalne wejście karty
+    card.style.opacity = "0";
+    card.style.transform = "translateY(8px)";
+    setTimeout(() => {
+      card.style.transition = "opacity .35s ease, transform .35s ease";
+      card.style.opacity = "1";
+      card.style.transform = "translateY(0)";
+    }, 30);
+  }, duration + 150);
+}
+
+
+    function setActiveSlide(i) {
+      slides.forEach((s, k) => {
+        const el = document.getElementById(s.id);
+        if (!el) return;
+        el.classList.remove("active", "show");
+        if (k === i) {
+          el.classList.add("active");
+          requestAnimationFrame(() => el.classList.add("show"));
+        }
+      });
+
+      slideTitle.textContent = slides[i].title;
+      slideMeta.textContent = slides[i].meta;
+      progressText.textContent = `Postęp: ${i + 1}/${slides.length}`;
+
+      if (i === 0) animateChat();
+      if (i === 3) requestAnimationFrame(() => runTrainIntro());
+
+
+      if (i === slides.length - 1) {
+        btnNextSlide.disabled = true;
+        btnNextPage.disabled = false;
+      } else {
+        btnNextSlide.disabled = false;
+        btnNextPage.disabled = true;
+      }
+    }
+
+    setActiveSlide(0);
+    startAfterButton();
+
+    btnNextSlide.addEventListener("click", () => {
+      playClick();
+      if (idx < slides.length - 1) {
+        idx += 1;
+        setActiveSlide(idx);
+      }
+    });
+
+    bindNavButton({ buttonId: "btnNextPage", nextPage: "memories.html" });
+  </script>
+</body>
+</html>

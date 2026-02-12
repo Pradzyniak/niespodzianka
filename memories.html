@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wspomnienia</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    body{
+      overflow: hidden;
+    }
+
+    .memory-stage{
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(900px 600px at 20% 10%, rgba(255,77,141,.12), transparent 60%),
+        radial-gradient(800px 600px at 80% 0%, rgba(255,179,208,.10), transparent 55%);
+    }
+
+    .memory-item{
+      position: absolute;
+      width: 220px;
+
+      border-radius: 18px;
+      padding: 10px;
+
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(6px);
+
+      box-shadow: 0 18px 50px rgba(0,0,0,.45);
+
+      transform-origin: center;
+      transition:
+        transform .35s ease,
+        box-shadow .35s ease,
+        z-index .2s ease;
+
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .memory-item:nth-child(even){
+      animation-duration: 7.5s;
+    }
+
+    @keyframes float{
+      0%   { transform: translateY(0) rotate(var(--rot)); }
+      50%  { transform: translateY(-10px) rotate(var(--rot)); }
+      100% { transform: translateY(0) rotate(var(--rot)); }
+    }
+
+    .memory-item img{
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .memory-item:hover{
+      z-index: 20;
+      transform: scale(1.06) rotate(0deg);
+      box-shadow: 0 30px 80px rgba(0,0,0,.6);
+    }
+
+    .footer-action{
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px){
+      .memory-item{
+        width: 160px;
+      }
+    }
+  </style>
+</head>
+
+<body class="page-fade-in scan-on">
+
+  <div class="memory-stage">
+
+    <!-- GÓRA -->
+    <div class="memory-item" style="top:10%; left:10%; --rot:-4deg;">
+      <img src="assets/images/1.JPEG" alt="">
+    </div>
+
+    <div class="memory-item" style="top:8%; left:25%; --rot:2deg;">
+      <img src="assets/images/2.PNG" alt="">
+    </div>
+
+    <div class="memory-item" style="top:9%; left:66%; --rot:-3deg;">
+      <img src="assets/images/3.JPEG" alt="">
+    </div>
+
+    <!-- ŚRODEK -->
+    <div class="memory-item" style="top:36%; left:5%; --rot:3deg;">
+      <img src="assets/images/4.JPEG" alt="">
+    </div>
+
+    <div class="memory-item" style="top:15%; left:45%; --rot:-2deg;">
+      <img src="assets/images/5.JPEG" alt="">
+    </div>
+
+    <div class="memory-item" style="top:45%; left:80%; --rot:4deg;">
+      <img src="assets/images/6.PNG" alt="">
+    </div>
+
+    <!-- DÓŁ -->
+    <div class="memory-item" style="top:68%; left:22%; --rot:-3deg;">
+      <img src="assets/images/7.JPEG" alt="">
+    </div>
+
+    <div class="memory-item" style="top:55%; left:62%; --rot:2deg;">
+      <img src="assets/images/8.JPEG" alt="">
+    </div>
+
+    <div class="memory-item" style="top:52%; left:43%; --rot:-3deg;">
+      <img src="assets/images/9.JPEG" alt="">
+    </div>
+
+  </div>
+
+  <div class="footer-action">
+    <button id="btnNext" class="btn btn-primary">
+      Jest jeszcze jedno pytanie →
+    </button>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    bindNavButton({
+      buttonId: "btnNext",
+      nextPage: "question.html"
+    });
+  </script>
+
+  <audio id="clickSound" src="assets/sounds/click.mp3" preload="auto"></audio>
+
+</body>
+</html>

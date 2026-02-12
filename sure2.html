@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>…</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="page-fade-in">
+
+  <main class="center-wrap">
+    <section class="card">
+
+      <h1 class="title">
+        Na 100%?
+      </h1>
+
+      <p class="lead">
+        Ostatnia chwila, żeby się wycofać…<br>
+        Potem już nie ma odwrotu 😌
+      </p>
+
+      <button
+        id="btnNext"
+        class="btn btn-primary"
+        type="button">
+        Idę dalej →
+      </button>
+
+      <p class="hint">
+        Postęp: 20%
+      </p>
+
+    </section>
+  </main>
+
+  <!-- DŹWIĘK KLIKNIĘCIA -->
+  <audio
+    id="clickSound"
+    src="assets/sounds/click.mp3"
+    preload="auto">
+  </audio>
+
+  <!-- JS -->
+  <script src="js/app.js"></script>
+  <script>
+    // dalej do panelu "misji" (zamiast LOVE)
+    bindNavButton({
+      buttonId: "btnNext",
+      nextPage: "panel.html"
+    });
+  </script>
+
+</body>
+</html>
